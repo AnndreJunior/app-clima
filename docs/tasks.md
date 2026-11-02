@@ -333,7 +333,7 @@ Regras gerais:
   - O app não busca dados fora dos domínios permitidos.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-19 — Executar a validação final de aceite**
+- [x] **T-19 — Executar a validação final de aceite**
 
   **Referências:** [PRD](./prd.md) §14 (critérios de aceite) e §15 (testes manuais).
 
