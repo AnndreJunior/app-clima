@@ -42,6 +42,7 @@ Usuários que desejam verificar o clima atual de uma cidade de forma rápida, em
 - Resolução de cidade via Open-Meteo Geocoding.
 - Consulta do clima atual via Open-Meteo Forecast.
 - Exibição dos dados climáticos definidos neste PRD.
+- Exibição da bandeira do país na sidebar, quando disponível.
 - Estados de empty state, loading, sucesso, não encontrado e erro.
 - Layout responsivo (desktop e mobile).
 - Formatação de números, datas e unidades em pt-BR.
@@ -102,7 +103,7 @@ Usuários que desejam verificar o clima atual de uma cidade de forma rápida, em
 | RF-11 | Falhas de rede, HTTP não-2xx, timeout ou JSON inválido devem exibir o estado de erro. | Must | Mensagem de erro com ação de tentar novamente. |
 | RF-12 | Uma nova busca deve substituir o resultado anterior e cancelar uma requisição em andamento. | Must | Não há respostas antigas sobrescrevendo a busca atual. |
 | RF-13 | O app deve iniciar sempre no empty state, sem carregar cidade padrão. | Must | Nenhuma requisição é feita ao abrir a página. |
-| RF-14 | O sidebar deve exibir temperatura, cidade/código do país, data local, dia/noite e descrição do weather code. | Must | Campos presentes no sucesso. |
+| RF-14 | O sidebar deve exibir a bandeira do país, quando disponível, temperatura, cidade/código do país, data local, dia/noite e descrição do weather code. | Must | Campos presentes no sucesso; a bandeira é omitida apenas quando não houver bandeira padronizada. |
 | RF-15 | A área principal deve exibir umidade relativa, temperatura aparente, probabilidade de precipitação e velocidade/direção do vento. | Must | Quatro métricas presentes no sucesso. |
 | RF-16 | A data deve ser derivada do horário local retornado pela API e formatada em pt-BR. | Should | Cidade em outro fuso exibe a data local correta. |
 | RF-17 | As unidades devem vir de `current_units`, com fallback documentado. | Must | `°C`, `%` e `km/h` são exibidos conforme resposta. |
@@ -148,6 +149,7 @@ flowchart TD
 
 | Informação | Fonte | Formato |
 | --- | --- | --- |
+| Bandeira do país | `country_code` do geocoding | Emoji de bandeira derivado do código, exibido acima da temperatura; omitido quando não houver bandeira padronizada |
 | Temperatura | `current.temperature_2m` + `current_units.temperature_2m` | `18,4 °C`, destaque tipográfico |
 | Cidade / país | `name` + `country_code` do geocoding | `São Paulo / BR` |
 | Data atual | `current.time` (parte da data) + timezone da cidade | `quarta-feira, 28 de outubro de 2026` |
@@ -486,6 +488,16 @@ type AppState =
 - Código desconhecido → `Condição desconhecida` + `🌡️`.
 - O emoji é decorativo; a descrição textual é obrigatória.
 
+### 10.6 Bandeira do país
+
+- A bandeira deve ser derivada de `country_code` retornado pelo geocoding.
+- Normalizar o código com `trim()` e `toUpperCase()`.
+- Aceitar apenas códigos com exatamente duas letras `A-Z`.
+- Converter o código em emoji de bandeira usando os *regional indicator symbols* correspondentes (`BR` → 🇧🇷, `PT` → 🇵🇹).
+- Código ausente, inválido ou sem bandeira padronizada (por exemplo, `XK`) deve resultar na omissão apenas da bandeira; os demais dados da sidebar permanecem inalterados.
+- A bandeira é decorativa (`aria-hidden="true"`); a informação de país continua disponível em texto no formato `Cidade / BR`.
+- Não adicionar dependências, imagens externas ou requisições para obter bandeiras.
+
 ---
 
 ## 11. Mapa de weather codes (pt-BR)
@@ -568,7 +580,7 @@ Para os códigos 0 e 1, o emoji deve considerar `is_day`: sol durante o dia e lu
 │          ┌────────────────────────────────┐          │
 │          │ ┌──────────────┬─────────────┐ │          │
 │          │ │  SIDEBAR     │  PRINCIPAL  │ │          │
-│          │ │              │             │ │          │
+│          │ │      🇧🇷      │             │ │          │
 │          │ │   18,4 °C    │ ┌─────┬─────┐ │          │
 │          │ │ São Paulo/BR │ │Umid.│Apar.│ │          │
 │          │ │ quarta-feira │ ├─────┼─────┤ │          │
@@ -586,6 +598,7 @@ Para os códigos 0 e 1, o emoji deve considerar `is_day`: sol durante o dia e lu
 - Espaçamento vertical generoso entre header e card (mínimo 32px).
 - Card com `display: grid`, duas colunas: sidebar (~38%) e área principal (~62%).
 - Altura mínima do card no estado de sucesso: ~420px.
+- A bandeira do país, quando disponível, ocupa o espaço acima da temperatura na sidebar.
 
 ### 13.3 Layout mobile
 
@@ -715,6 +728,7 @@ Para os códigos 0 e 1, o emoji deve considerar `is_day`: sol durante o dia e lu
 
 - [ ] Ao abrir o app, o empty state é exibido e nenhuma requisição é feita.
 - [ ] Buscar "São Paulo" exibe temperatura, cidade/país, data, dia/noite, condição, umidade, sensação térmica, chuva e vento.
+- [ ] A sidebar exibe a bandeira do país acima da temperatura quando houver bandeira disponível; se não houver, apenas a bandeira é omitida e os demais dados permanecem iguais.
 - [ ] Pressionar Enter e clicar no botão produzem o mesmo resultado.
 - [ ] Busca com apenas espaços não faz requisição e informa o usuário.
 - [ ] Durante a busca, existe apenas um loading.
@@ -764,6 +778,8 @@ Para os códigos 0 e 1, o emoji deve considerar `is_day`: sol durante o dia e lu
 | --- | --- | --- |
 | Abertura | Carregar a página | Empty state; nenhuma chamada de rede para Open-Meteo |
 | Busca válida | Buscar "São Paulo" | Sucesso com todos os campos |
+| Bandeira | Buscar "São Paulo" | Bandeira 🇧🇷 exibida acima da temperatura |
+| Bandeira indisponível | Forçar `country_code` sem bandeira padronizada (ex.: `XK`) | Apenas a bandeira é omitida; demais dados inalterados |
 | Busca com acento | Buscar "São Paulo" e "Sao Paulo" | Ambas retornam resultado |
 | Cidade inexistente | Buscar "Xyzabc123" | Not found |
 | Busca vazia | Submeter campo vazio | Empty state + mensagem de orientação |
@@ -791,6 +807,7 @@ Para os códigos 0 e 1, o emoji deve considerar `is_day`: sol durante o dia e lu
 | Falha de clima após cidade encontrada | Tratada como "Cidade não encontrada", conforme brain dump |
 | Falha de infraestrutura | Estado de erro separado, com retry |
 | Layout mobile | Sidebar empilhada acima da área principal |
+| Bandeira do país | Emoji derivado de `country_code`, exibido acima da temperatura; omitida quando não houver bandeira padronizada, sem requisições externas |
 | Ícones | Emojis nativos, sem dependências |
 | Data exibida | Data local da cidade, derivada de `current.time` |
 | Persistência | Nenhuma na v1 |
@@ -807,6 +824,7 @@ Para os códigos 0 e 1, o emoji deve considerar `is_day`: sol durante o dia e lu
 | Timezone inválido na resposta | Data ou forecast incorretos | Validar timezone; se ausente, tratar como not found |
 | `precipitation_probability` ausente | Card incompleto | Validação estrita: tratar resposta como not found |
 | Nomes longos de cidade | Quebra de layout | `overflow-wrap: anywhere` e teste em mobile |
+| Emoji de bandeira não renderizado em algumas plataformas | Bandeira pode aparecer como letras | Documentado; usar emoji nativo por restrição de dependências |
 | Diferença de fuso no navegador | Data deslocada em um dia | Formatar a parte da data em UTC, conforme seção 10.3 |
 | Dependência de CDN da API | Indisponibilidade externa | Estado de erro com retry e mensagem clara |
 

@@ -347,3 +347,23 @@ Regras gerais:
   - `npm run build` conclui sem erros.
   - Não restam tarefas de implementação desmarcadas neste arquivo.
   - O resumo final apresenta as evidências das validações e eventuais limitações conhecidas.
+
+---
+
+## Fase 4 — Evolução
+
+- [ ] **T-20 — Exibir a bandeira do país na sidebar**
+
+  **Referências:** [PRD](./prd.md) §2.1, §4 (RF-14), §6.1, §10.6, §13.2, §14.1, §15.
+
+  **Entregáveis:** criar um helper de formatação de bandeira a partir de `country_code`; adicionar o elemento acima da temperatura na sidebar; preencher e ocultar a bandeira quando não houver bandeira padronizada; estilizar no desktop e no mobile.
+
+  **Critérios de aprovação:**
+
+  - A bandeira é derivada de `country_code` e exibida acima da temperatura.
+  - `BR` exibe 🇧🇷 e `PT` exibe 🇵🇹.
+  - Código ausente, inválido ou sem bandeira padronizada (ex.: `XK`) oculta apenas a bandeira; os demais dados permanecem inalterados.
+  - A bandeira é decorativa (`aria-hidden="true"`) e o país continua disponível em texto.
+  - Nenhuma dependência, imagem externa ou requisição adicional é adicionada.
+  - O layout permanece sem scroll horizontal em 320, 375, 768 e 1280 px.
+  - `npm run build` conclui sem erros.
