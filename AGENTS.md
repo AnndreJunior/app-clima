@@ -20,6 +20,8 @@ Fora do escopo: previsão horária/diária, geolocalização, autocomplete, favo
 
 O documento **`docs/prd.md`** é a fonte de verdade para escopo, requisitos funcionais, requisitos de sistema, integração com a API, arquitetura, regras de formatação, instruções visuais, acessibilidade e critérios de aceite.
 
+O documento **`docs/tasks.md`** define o plano de implementação em tarefas pequenas, progressivas e com critérios de aprovação. As tarefas são executadas por agentes de IA uma por vez; consulte-o para identificar a próxima tarefa desmarcada (`- [ ]`). O PRD continua sendo a fonte de verdade.
+
 Consulte o PRD antes de implementar qualquer funcionalidade. Caso alguma decisão não esteja coberta por ele, pergunte antes de assumir.
 
 ## Restrições de implementação
@@ -32,11 +34,12 @@ Consulte o PRD antes de implementar qualquer funcionalidade. Caso alguma decisã
 
 ## Fluxo de trabalho esperado
 
-1. Ler o PRD e os arquivos relevantes antes de alterar o código.
-2. Implementar seguindo a arquitetura e os padrões definidos no PRD.
-3. Executar `npm run build` para validar TypeScript e build.
+1. Ler o PRD, este documento e `docs/tasks.md`, e identificar a próxima tarefa desmarcada.
+2. Implementar somente a tarefa atual, seguindo a arquitetura e os padrões definidos no PRD.
+3. Executar `npm run build` e validar os critérios de aprovação da tarefa.
 4. Apresentar o resumo das alterações e solicitar aprovação.
-5. Somente após aprovação, criar o commit com mensagem em inglês no padrão Conventional Commits.
+5. Somente após aprovação, marcar a tarefa como concluída (`- [x]`) em `docs/tasks.md` e criar o commit com mensagem em inglês no padrão Conventional Commits.
+6. Avançar para a próxima tarefa desmarcada.
 
 ## Comandos
 
