@@ -26,7 +26,7 @@ Regras gerais:
 
 ## Fase 1 — Fundação
 
-- [ ] **T-01 — Remover o template de exemplo do Vite e preparar o shell HTML**
+- [x] **T-01 — Remover o template de exemplo do Vite e preparar o shell HTML**
 
   **Referências:** [PRD](./prd.md) §8.1, §8.2, §8.7, §9.1, §13.2.
 
@@ -40,7 +40,7 @@ Regras gerais:
   - `package.json` mantém apenas as dependências já existentes.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-02 — Definir tipos de domínio e estado da UI**
+- [x] **T-02 — Definir tipos de domínio e estado da UI**
 
   **Referências:** [PRD](./prd.md) §7.3, §7.4, §9.3.
 
@@ -54,7 +54,7 @@ Regras gerais:
   - Não há uso de `any` nem código de runtime no arquivo de tipos.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-03 — Implementar o mapa de weather codes**
+- [x] **T-03 — Implementar o mapa de weather codes**
 
   **Referências:** [PRD](./prd.md) §10.4, §10.5, §11.
 
@@ -69,7 +69,7 @@ Regras gerais:
   - A função não acessa o DOM e não lança exceções para entradas desconhecidas.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-04 — Implementar os formatadores de exibição**
+- [x] **T-04 — Implementar os formatadores de exibição**
 
   **Referências:** [PRD](./prd.md) §10.1, §10.2, §10.3, §10.4.
 
@@ -87,7 +87,7 @@ Regras gerais:
   - Unidades vazias usam os fallbacks `°C`, `%`, `km/h` e `°`.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-05 — Implementar o serviço de geocoding**
+- [x] **T-05 — Implementar o serviço de geocoding**
 
   **Referências:** [PRD](./prd.md) §7.1, §7.3.
 
@@ -104,7 +104,7 @@ Regras gerais:
   - Nenhum outro arquivo chama o endpoint de geocoding diretamente.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-06 — Implementar o serviço de clima atual**
+- [x] **T-06 — Implementar o serviço de clima atual**
 
   **Referências:** [PRD](./prd.md) §7.2, §7.3, §10.1, §10.4.
 
@@ -123,7 +123,7 @@ Regras gerais:
   - Nenhum outro arquivo chama o endpoint de forecast diretamente.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-07 — Implementar a orquestração da busca**
+- [x] **T-07 — Implementar a orquestração da busca**
 
   **Referências:** [PRD](./prd.md) §5.1, §7.4, §9.2.
 
