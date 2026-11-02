@@ -143,7 +143,7 @@ Regras gerais:
 
 ## Fase 2 — Estrutura e estados da interface
 
-- [ ] **T-08 — Criar o shell da aplicação e o empty state**
+- [x] **T-08 — Criar o shell da aplicação e o empty state**
 
   **Referências:** [PRD](./prd.md) §4 (RF-01, RF-02, RF-13, RF-19), §8.7, §12 (Empty), §13.2, §13.6.
 
@@ -159,7 +159,7 @@ Regras gerais:
   - Nenhuma requisição à Open-Meteo é feita ao carregar a página.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-09 — Implementar o estado de loading**
+- [x] **T-09 — Implementar o estado de loading**
 
   **Referências:** [PRD](./prd.md) §4 (RF-05), §8.7, §12 (Loading), §13.6.
 
@@ -176,7 +176,7 @@ Regras gerais:
   - O card mantém altura mínima para não saltar entre estados.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-10 — Implementar os estados de não encontrado e erro**
+- [x] **T-10 — Implementar os estados de não encontrado e erro**
 
   **Referências:** [PRD](./prd.md) §4 (RF-09, RF-10, RF-11), §12 (Not found/Error), §13.6.
 
@@ -193,7 +193,7 @@ Regras gerais:
   - Nenhum dado antigo é exibido nesses estados.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-11 — Implementar o estado de sucesso**
+- [x] **T-11 — Implementar o estado de sucesso**
 
   **Referências:** [PRD](./prd.md) §4 (RF-08, RF-14 a RF-18), §6, §8.5, §8.7, §10, §13.2.
 
@@ -209,7 +209,7 @@ Regras gerais:
   - Cidade e país aparecem no formato `Nome / BR`.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-12 — Conectar o formulário e as transições de estado**
+- [x] **T-12 — Conectar o formulário e as transições de estado**
 
   **Referências:** [PRD](./prd.md) §4 (RF-02, RF-03, RF-05, RF-12), §5.1, §9.3, §12.1.
 
@@ -228,7 +228,7 @@ Regras gerais:
   - Abrir a página não dispara nenhuma busca.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-13 — Cancelar buscas concorrentes e ignorar respostas antigas**
+- [x] **T-13 — Cancelar buscas concorrentes e ignorar respostas antigas**
 
   **Referências:** [PRD](./prd.md) §4 (RF-12), §5.1, §7.4, §9.2.
 
