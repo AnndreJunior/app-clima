@@ -249,7 +249,7 @@ Regras gerais:
 
 ## Fase 3 — Visual, responsividade e qualidade
 
-- [ ] **T-14 — Aplicar a fundação visual e o header**
+- [x] **T-14 — Aplicar a fundação visual e o header**
 
   **Referências:** [PRD](./prd.md) §13.1, §13.4, §13.6, §13.7.
 
@@ -267,7 +267,7 @@ Regras gerais:
   - Não há scroll horizontal em 1280 px.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-15 — Estilizar o card, a sidebar, as métricas e os estados**
+- [x] **T-15 — Estilizar o card, a sidebar, as métricas e os estados**
 
   **Referências:** [PRD](./prd.md) §13.2, §13.5, §13.6, §13.7.
 
@@ -284,7 +284,7 @@ Regras gerais:
   - O card de sucesso tem altura mínima de aproximadamente 420 px.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-16 — Implementar o layout responsivo**
+- [x] **T-16 — Implementar o layout responsivo**
 
   **Referências:** [PRD](./prd.md) §8.4, §13.3, §13.8.
 
@@ -300,7 +300,7 @@ Regras gerais:
   - O card cresce verticalmente sem cortar conteúdo.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-17 — Auditar e corrigir acessibilidade**
+- [x] **T-17 — Auditar e corrigir acessibilidade**
 
   **Referências:** [PRD](./prd.md) §8.7, §14.3.
 
@@ -317,7 +317,7 @@ Regras gerais:
   - `prefers-reduced-motion` desativa animações relevantes.
   - `npm run build` conclui sem erros.
 
-- [ ] **T-18 — Validar segurança, privacidade, performance e escopo**
+- [x] **T-18 — Validar segurança, privacidade, performance e escopo**
 
   **Referências:** [PRD](./prd.md) §8.2, §8.5, §8.6, §14.4.
 

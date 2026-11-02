@@ -9,8 +9,19 @@ import {
 import { getWeatherCondition } from "../services/weatherCode";
 import type { AppState, CityLocation, CurrentWeather } from "../types";
 
-export interface RenderHandlers {
-  onRetry: () => void;
+export interface SuccessFields {
+  temperature: HTMLElement;
+  city: HTMLElement;
+  date: HTMLElement;
+  dayEmoji: HTMLElement;
+  dayLabel: HTMLElement;
+  conditionEmoji: HTMLElement;
+  conditionLabel: HTMLElement;
+  humidity: HTMLElement;
+  apparentTemperature: HTMLElement;
+  precipitation: HTMLElement;
+  windSpeed: HTMLElement;
+  windDirection: HTMLElement;
 }
 
 export interface AppElements {
@@ -20,33 +31,65 @@ export interface AppElements {
   feedback: HTMLParagraphElement;
   card: HTMLElement;
   status: HTMLParagraphElement;
+  retryButton: HTMLButtonElement;
+  states: {
+    empty: HTMLElement;
+    loading: HTMLElement;
+    notFound: HTMLElement;
+    error: HTMLElement;
+    success: HTMLElement;
+  };
+  fields: SuccessFields;
 }
 
-function createElement<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const element = document.createElement(tag);
-  element.className = className;
+function queryElement<T extends Element>(
+  root: ParentNode,
+  selector: string,
+): T {
+  const element = root.querySelector<T>(selector);
 
-  if (text !== undefined) {
-    element.textContent = text;
+  if (!element) {
+    throw new Error(`Missing required element: ${selector}`);
   }
 
   return element;
 }
 
-function createEmoji(emoji: string, className = "emoji"): HTMLSpanElement {
-  const element = createElement("span", className, emoji);
-  element.setAttribute("aria-hidden", "true");
-  return element;
+function queryField(root: ParentNode, field: string): HTMLElement {
+  return queryElement<HTMLElement>(root, `[data-field="${field}"]`);
 }
 
-function createTextLine(className: string, emoji: string, text: string): HTMLParagraphElement {
-  const line = createElement("p", className);
-  line.append(createEmoji(emoji), document.createTextNode(` ${text}`));
-  return line;
+export function getAppElements(root: HTMLElement): AppElements {
+  return {
+    form: queryElement<HTMLFormElement>(root, "#search-form"),
+    input: queryElement<HTMLInputElement>(root, "#city-input"),
+    button: queryElement<HTMLButtonElement>(root, "#search-button"),
+    feedback: queryElement<HTMLParagraphElement>(root, "#search-feedback"),
+    card: queryElement<HTMLElement>(root, "#state-card"),
+    status: queryElement<HTMLParagraphElement>(root, "#state-status"),
+    retryButton: queryElement<HTMLButtonElement>(root, "#retry-button"),
+    states: {
+      empty: queryElement<HTMLElement>(root, "#state-empty"),
+      loading: queryElement<HTMLElement>(root, "#state-loading"),
+      notFound: queryElement<HTMLElement>(root, "#state-not-found"),
+      error: queryElement<HTMLElement>(root, "#state-error"),
+      success: queryElement<HTMLElement>(root, "#state-success"),
+    },
+    fields: {
+      temperature: queryField(root, "temperature"),
+      city: queryField(root, "city"),
+      date: queryField(root, "date"),
+      dayEmoji: queryField(root, "day-emoji"),
+      dayLabel: queryField(root, "day-label"),
+      conditionEmoji: queryField(root, "condition-emoji"),
+      conditionLabel: queryField(root, "condition-label"),
+      humidity: queryField(root, "humidity"),
+      apparentTemperature: queryField(root, "apparent-temperature"),
+      precipitation: queryField(root, "precipitation"),
+      windSpeed: queryField(root, "wind-speed"),
+      windDirection: queryField(root, "wind-direction"),
+    },
+  };
 }
 
 function setControlsDisabled(elements: AppElements, disabled: boolean): void {
@@ -58,231 +101,53 @@ function announce(elements: AppElements, message: string): void {
   elements.status.textContent = message;
 }
 
-export function createAppShell(root: HTMLElement): AppElements {
-  const app = createElement("div", "app");
-
-  const header = createElement("header", "app-header");
-  const heading = createElement("h1", "visually-hidden", "App Clima");
-
-  const form = createElement("form", "search-form");
-  form.noValidate = true;
-  form.setAttribute("role", "search");
-
-  const label = createElement("label", "visually-hidden", "Nome da cidade");
-  label.htmlFor = "city-input";
-
-  const searchIcon = createEmoji("🔍", "search-form__icon");
-
-  const input = createElement("input", "search-form__input");
-  input.id = "city-input";
-  input.name = "city";
-  input.type = "search";
-  input.placeholder = "Buscar cidade...";
-  input.autocomplete = "off";
-  input.setAttribute("aria-describedby", "search-feedback");
-
-  const button = createElement("button", "search-form__button");
-  button.type = "submit";
-  button.setAttribute("aria-label", "Buscar cidade");
-  button.append(createEmoji("→"));
-
-  form.append(label, searchIcon, input, button);
-
-  const feedback = createElement("p", "search-feedback");
-  feedback.id = "search-feedback";
-  feedback.setAttribute("role", "status");
-  feedback.setAttribute("aria-live", "polite");
-
-  header.append(heading, form, feedback);
-
-  const main = createElement("main", "app-main");
-  const card = createElement("section", "card");
-  card.id = "state-card";
-  main.append(card);
-
-  const status = createElement("p", "visually-hidden");
-  status.id = "state-status";
-  status.setAttribute("role", "status");
-  status.setAttribute("aria-live", "polite");
-
-  const footer = createElement("footer", "app-footer");
-  footer.append(document.createTextNode("Dados: "));
-
-  const sourceLink = createElement("a", "app-footer__link", "Open-Meteo");
-  sourceLink.href = "https://open-meteo.com/";
-  sourceLink.target = "_blank";
-  sourceLink.rel = "noopener noreferrer";
-  footer.append(sourceLink);
-
-  app.append(header, main, status, footer);
-  root.replaceChildren(app);
-
-  return { form, input, button, feedback, card, status };
+function hideStates(elements: AppElements): void {
+  elements.states.empty.hidden = true;
+  elements.states.loading.hidden = true;
+  elements.states.notFound.hidden = true;
+  elements.states.error.hidden = true;
+  elements.states.success.hidden = true;
 }
 
-function renderEmptyState(): HTMLElement {
-  const container = createElement("div", "state state--empty");
-
-  container.append(
-    createEmoji("🌤️", "state__emoji"),
-    createElement(
-      "h2",
-      "state__title",
-      "Consulte o clima de qualquer cidade",
-    ),
-    createElement(
-      "p",
-      "state__text",
-      "Digite o nome de uma cidade no campo acima para ver as condições climáticas atuais.",
-    ),
-  );
-
-  return container;
-}
-
-function renderLoadingState(): HTMLElement {
-  const container = createElement("div", "state state--loading");
-
-  const spinner = createElement("span", "spinner");
-  spinner.setAttribute("aria-hidden", "true");
-
-  container.append(
-    spinner,
-    createElement("p", "state__text", "Buscando clima..."),
-  );
-
-  return container;
-}
-
-function renderNotFoundState(): HTMLElement {
-  const container = createElement("div", "state state--not-found");
-
-  container.append(
-    createEmoji("🔍", "state__emoji"),
-    createElement("h2", "state__title", "Cidade não encontrada"),
-    createElement(
-      "p",
-      "state__text",
-      "Revise o nome da cidade e tente novamente.",
-    ),
-  );
-
-  return container;
-}
-
-function renderErrorState(handlers: RenderHandlers): HTMLElement {
-  const container = createElement("div", "state state--error");
-
-  const retryButton = createElement("button", "retry-button", "Tentar novamente");
-  retryButton.type = "button";
-  retryButton.addEventListener("click", handlers.onRetry);
-
-  container.append(
-    createEmoji("⚠️", "state__emoji"),
-    createElement(
-      "h2",
-      "state__title",
-      "Não foi possível consultar o clima",
-    ),
-    createElement(
-      "p",
-      "state__text",
-      "Verifique sua conexão e tente novamente.",
-    ),
-    retryButton,
-  );
-
-  return container;
-}
-
-function createMetric(label: string, value: string | HTMLElement): HTMLElement {
-  const metric = createElement("article", "metric");
-  const labelElement = createElement("h3", "metric__label", label);
-  const valueElement = createElement("p", "metric__value");
-
-  if (typeof value === "string") {
-    valueElement.textContent = value;
-  } else {
-    valueElement.append(value);
-  }
-
-  metric.append(labelElement, valueElement);
-  return metric;
-}
-
-function createWindValue(weather: CurrentWeather): HTMLElement {
-  const value = createElement("span", "metric__wind");
-  value.append(
-    createElement(
-      "span",
-      "metric__wind-speed",
-      formatWindSpeed(weather.windSpeed, weather.units.windSpeed),
-    ),
-    createElement(
-      "span",
-      "metric__wind-direction",
-      formatWindDirection(weather.windDirection, weather.units.windDirection),
-    ),
-  );
-
-  return value;
-}
-
-function renderSuccessState(
+function fillSuccessState(
+  elements: AppElements,
   city: CityLocation,
   weather: CurrentWeather,
-): HTMLElement {
-  const container = createElement("div", "weather");
-
-  const sidebar = createElement("aside", "weather__sidebar");
-  sidebar.setAttribute("aria-label", "Resumo do clima");
-
+): void {
+  const { fields } = elements;
   const dayPeriod = formatDayPeriod(weather.isDay);
   const condition = getWeatherCondition(weather.weatherCode, weather.isDay);
 
-  sidebar.append(
-    createElement(
-      "p",
-      "weather__temperature",
-      formatTemperature(weather.temperature, weather.units.temperature),
-    ),
-    createElement(
-      "p",
-      "weather__city",
-      `${city.name} / ${city.countryCode}`,
-    ),
-    createElement("p", "weather__date", formatLocalDate(weather.time)),
-    createTextLine("weather__day-period", dayPeriod.emoji, dayPeriod.label),
-    createTextLine("weather__condition", condition.emoji, condition.description),
+  fields.temperature.textContent = formatTemperature(
+    weather.temperature,
+    weather.units.temperature,
   );
-
-  const details = createElement("section", "weather__details");
-  details.setAttribute("aria-label", "Detalhes do clima");
-
-  details.append(
-    createMetric(
-      "Umidade relativa",
-      formatPercentage(weather.humidity, weather.units.humidity),
-    ),
-    createMetric(
-      "Temperatura aparente",
-      formatTemperature(
-        weather.apparentTemperature,
-        weather.units.temperature,
-      ),
-    ),
-    createMetric(
-      "Probabilidade de precipitação",
-      formatPercentage(
-        weather.precipitationProbability,
-        weather.units.precipitationProbability,
-      ),
-    ),
-    createMetric("Vento", createWindValue(weather)),
+  fields.city.textContent = `${city.name} / ${city.countryCode}`;
+  fields.date.textContent = formatLocalDate(weather.time);
+  fields.dayEmoji.textContent = dayPeriod.emoji;
+  fields.dayLabel.textContent = dayPeriod.label;
+  fields.conditionEmoji.textContent = condition.emoji;
+  fields.conditionLabel.textContent = condition.description;
+  fields.humidity.textContent = formatPercentage(
+    weather.humidity,
+    weather.units.humidity,
   );
-
-  container.append(sidebar, details);
-  return container;
+  fields.apparentTemperature.textContent = formatTemperature(
+    weather.apparentTemperature,
+    weather.units.temperature,
+  );
+  fields.precipitation.textContent = formatPercentage(
+    weather.precipitationProbability,
+    weather.units.precipitationProbability,
+  );
+  fields.windSpeed.textContent = formatWindSpeed(
+    weather.windSpeed,
+    weather.units.windSpeed,
+  );
+  fields.windDirection.textContent = formatWindDirection(
+    weather.windDirection,
+    weather.units.windDirection,
+  );
 }
 
 function describeSuccess(city: CityLocation, weather: CurrentWeather): string {
@@ -295,18 +160,15 @@ function describeSuccess(city: CityLocation, weather: CurrentWeather): string {
   return `Clima em ${city.name}, ${city.countryCode}: ${temperature}, ${condition.description}.`;
 }
 
-export function renderState(
-  elements: AppElements,
-  state: AppState,
-  handlers: RenderHandlers,
-): void {
+export function renderState(elements: AppElements, state: AppState): void {
   elements.card.removeAttribute("aria-busy");
   elements.feedback.textContent = "";
   setControlsDisabled(elements, false);
+  hideStates(elements);
 
   switch (state.status) {
     case "empty":
-      elements.card.replaceChildren(renderEmptyState());
+      elements.states.empty.hidden = false;
       announce(elements, "");
       break;
 
@@ -314,21 +176,20 @@ export function renderState(
       elements.input.value = state.query;
       setControlsDisabled(elements, true);
       elements.card.setAttribute("aria-busy", "true");
-      elements.card.replaceChildren(renderLoadingState());
+      elements.states.loading.hidden = false;
       announce(elements, "Buscando clima...");
       break;
 
     case "success":
       elements.input.value = state.query;
-      elements.card.replaceChildren(
-        renderSuccessState(state.city, state.weather),
-      );
+      fillSuccessState(elements, state.city, state.weather);
+      elements.states.success.hidden = false;
       announce(elements, describeSuccess(state.city, state.weather));
       break;
 
     case "not_found":
       elements.input.value = state.query;
-      elements.card.replaceChildren(renderNotFoundState());
+      elements.states.notFound.hidden = false;
       announce(
         elements,
         "Cidade não encontrada. Revise o nome e tente novamente.",
@@ -337,7 +198,7 @@ export function renderState(
 
     case "error":
       elements.input.value = state.query;
-      elements.card.replaceChildren(renderErrorState(handlers));
+      elements.states.error.hidden = false;
       announce(
         elements,
         "Não foi possível consultar o clima. Verifique sua conexão e tente novamente.",

@@ -2,7 +2,7 @@ import "./style.css";
 import type { AppState, SearchResult } from "./types";
 import { fetchCurrentWeather, geocodeCity } from "./services/openMeteo";
 import {
-  createAppShell,
+  getAppElements,
   renderState,
   showEmptyQueryMessage,
 } from "./ui/render";
@@ -59,12 +59,7 @@ function bootstrap(): void {
     return;
   }
 
-  const elements = createAppShell(root);
-  const handlers = {
-    onRetry: (): void => {
-      void runSearch(elements.input.value, false);
-    },
-  };
+  const elements = getAppElements(root);
 
   let activeController: AbortController | null = null;
   let requestSequence = 0;
@@ -76,7 +71,7 @@ function bootstrap(): void {
     const normalizedQuery = query.trim();
 
     if (normalizedQuery === "") {
-      renderState(elements, { status: "empty" }, handlers);
+      renderState(elements, { status: "empty" });
       showEmptyQueryMessage(elements);
       elements.input.focus();
       return;
@@ -88,11 +83,7 @@ function bootstrap(): void {
     activeController = controller;
     const requestId = ++requestSequence;
 
-    renderState(
-      elements,
-      { status: "loading", query: normalizedQuery },
-      handlers,
-    );
+    renderState(elements, { status: "loading", query: normalizedQuery });
 
     let result: SearchResult;
 
@@ -110,19 +101,23 @@ function bootstrap(): void {
       activeController = null;
     }
 
-    renderState(elements, toAppState(normalizedQuery, result), handlers);
+    renderState(elements, toAppState(normalizedQuery, result));
 
     if (focusInput) {
       elements.input.focus();
     }
   }
 
+  elements.retryButton.addEventListener("click", () => {
+    void runSearch(elements.input.value, false);
+  });
+
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
     void runSearch(elements.input.value, true);
   });
 
-  renderState(elements, { status: "empty" }, handlers);
+  renderState(elements, { status: "empty" });
 }
 
 bootstrap();

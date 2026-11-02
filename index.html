@@ -11,7 +11,167 @@
     <title>App Clima</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div class="app" id="app">
+      <header class="app-header">
+        <h1 class="visually-hidden">App Clima</h1>
+
+        <form class="search-form" id="search-form" role="search" novalidate>
+          <label class="visually-hidden" for="city-input">Nome da cidade</label>
+
+          <span class="search-form__icon" aria-hidden="true">🔍</span>
+
+          <input
+            class="search-form__input"
+            id="city-input"
+            name="city"
+            type="search"
+            placeholder="Buscar cidade..."
+            autocomplete="off"
+            aria-describedby="search-feedback"
+          />
+
+          <button
+            class="search-form__button"
+            id="search-button"
+            type="submit"
+            aria-label="Buscar cidade"
+          >
+            <svg
+              class="search-form__arrow"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <path d="M13 6l6 6-6 6"></path>
+            </svg>
+          </button>
+        </form>
+
+        <p
+          class="search-feedback"
+          id="search-feedback"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </header>
+
+      <main class="app-main">
+        <section class="card" id="state-card">
+          <div class="state state--empty" id="state-empty">
+            <span class="state__emoji" aria-hidden="true">🌤️</span>
+            <h2 class="state__title">
+              Consulte o clima de qualquer cidade
+            </h2>
+            <p class="state__text">
+              Digite o nome de uma cidade no campo acima para ver as condições
+              climáticas atuais.
+            </p>
+          </div>
+
+          <div class="state state--loading" id="state-loading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="state__text">Buscando clima...</p>
+          </div>
+
+          <div class="state state--not-found" id="state-not-found" hidden>
+            <span class="state__emoji" aria-hidden="true">🔍</span>
+            <h2 class="state__title">Cidade não encontrada</h2>
+            <p class="state__text">
+              Revise o nome da cidade e tente novamente.
+            </p>
+          </div>
+
+          <div class="state state--error" id="state-error" hidden>
+            <span class="state__emoji" aria-hidden="true">⚠️</span>
+            <h2 class="state__title">
+              Não foi possível consultar o clima
+            </h2>
+            <p class="state__text">
+              Verifique sua conexão e tente novamente.
+            </p>
+            <button class="retry-button" id="retry-button" type="button">
+              Tentar novamente
+            </button>
+          </div>
+
+          <div class="weather" id="state-success" hidden>
+            <h2 class="visually-hidden">Clima atual</h2>
+
+            <aside class="weather__sidebar" aria-label="Resumo do clima">
+              <p class="weather__temperature" data-field="temperature"></p>
+              <p class="weather__city" data-field="city"></p>
+              <p class="weather__date" data-field="date"></p>
+              <p class="weather__day-period">
+                <span class="emoji" data-field="day-emoji" aria-hidden="true"></span>
+                <span data-field="day-label"></span>
+              </p>
+              <p class="weather__condition">
+                <span
+                  class="emoji"
+                  data-field="condition-emoji"
+                  aria-hidden="true"
+                ></span>
+                <span data-field="condition-label"></span>
+              </p>
+            </aside>
+
+            <section class="weather__details" aria-label="Detalhes do clima">
+              <article class="metric">
+                <h3 class="metric__label">Umidade relativa</h3>
+                <p class="metric__value" data-field="humidity"></p>
+              </article>
+
+              <article class="metric">
+                <h3 class="metric__label">Temperatura aparente</h3>
+                <p class="metric__value" data-field="apparent-temperature"></p>
+              </article>
+
+              <article class="metric">
+                <h3 class="metric__label">Probabilidade de precipitação</h3>
+                <p class="metric__value" data-field="precipitation"></p>
+              </article>
+
+              <article class="metric">
+                <h3 class="metric__label">Vento</h3>
+                <p class="metric__value metric__wind">
+                  <span class="metric__wind-speed" data-field="wind-speed"></span>
+                  <span
+                    class="metric__wind-direction"
+                    data-field="wind-direction"
+                  ></span>
+                </p>
+              </article>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <p
+        class="visually-hidden"
+        id="state-status"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+      <footer class="app-footer">
+        Dados:
+        <a
+          class="app-footer__link"
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Open-Meteo</a>
+      </footer>
+    </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
