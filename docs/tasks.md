@@ -354,16 +354,17 @@ Regras gerais:
 
 - [ ] **T-20 — Exibir a bandeira do país na sidebar**
 
-  **Referências:** [PRD](./prd.md) §2.1, §4 (RF-14), §6.1, §10.6, §13.2, §14.1, §15.
+  **Referências:** [PRD](./prd.md) §2.1, §4 (RF-14), §6.1, §8.2, §10.6, §13.2, §13.6, §14.1, §15, §17.
 
-  **Entregáveis:** criar um helper de formatação de bandeira a partir de `country_code`; adicionar o elemento acima da temperatura na sidebar; preencher e ocultar a bandeira quando não houver bandeira padronizada; estilizar no desktop e no mobile.
+  **Entregáveis:** vendorizar os SVGs de bandeira em `public/flags` com licença; criar um helper que resolve o caminho local a partir de `country_code`; adicionar o elemento acima da temperatura na sidebar; renderizar `<img>` e ocultar a bandeira quando o asset não existir ou falhar; estilizar no desktop e no mobile.
 
   **Critérios de aprovação:**
 
   - A bandeira é derivada de `country_code` e exibida acima da temperatura.
-  - `BR` exibe 🇧🇷 e `PT` exibe 🇵🇹.
-  - Código ausente, inválido ou sem bandeira padronizada (ex.: `XK`) oculta apenas a bandeira; os demais dados permanecem inalterados.
+  - `BR` resolve para `/flags/br.svg` e `PT` para `/flags/pt.svg`.
+  - Código ausente, inválido ou sem asset local oculta apenas a bandeira; os demais dados permanecem inalterados.
+  - Falha de carregamento do SVG também oculta apenas a bandeira.
   - A bandeira é decorativa (`aria-hidden="true"`) e o país continua disponível em texto.
-  - Nenhuma dependência, imagem externa ou requisição adicional é adicionada.
+  - Os SVGs são locais, com licença incluída; nenhuma dependência ou requisição externa é adicionada.
   - O layout permanece sem scroll horizontal em 320, 375, 768 e 1280 px.
   - `npm run build` conclui sem erros.
