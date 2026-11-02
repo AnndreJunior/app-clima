@@ -22,6 +22,25 @@ const CARDINAL_DIRECTIONS = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
 
 const LOCAL_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})/;
 
+const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
+
+const COUNTRY_CODES_WITHOUT_FLAG = new Set([
+  "AN", // Netherlands Antilles (obsolete)
+  "CS", // Serbia and Montenegro (obsolete)
+  "DD", // East Germany (obsolete)
+  "EU", // European Union (not a country)
+  "EZ", // Eurozone (no local flag asset)
+  "FX", // Metropolitan France (obsolete)
+  "PC", // Pacific Community (not a country)
+  "SU", // Soviet Union (obsolete)
+  "TP", // East Timor (obsolete)
+  "UK", // United Kingdom uses GB
+  "UN", // United Nations (not a country)
+  "XX", // Unknown (no local flag asset)
+  "YU", // Yugoslavia (obsolete)
+  "ZR", // Zaire (obsolete)
+]);
+
 export interface DayPeriod {
   label: "Dia" | "Noite";
   emoji: "☀️" | "🌙";
@@ -105,4 +124,18 @@ export function formatDayPeriod(isDay: number | boolean): DayPeriod {
   return daytime
     ? { label: "Dia", emoji: "☀️" }
     : { label: "Noite", emoji: "🌙" };
+}
+
+export function getCountryFlagPath(countryCode?: string): string {
+  const normalizedCode =
+    typeof countryCode === "string" ? countryCode.trim().toUpperCase() : "";
+
+  if (
+    !COUNTRY_CODE_PATTERN.test(normalizedCode) ||
+    COUNTRY_CODES_WITHOUT_FLAG.has(normalizedCode)
+  ) {
+    return "";
+  }
+
+  return `/flags/${normalizedCode.toLowerCase()}.svg`;
 }

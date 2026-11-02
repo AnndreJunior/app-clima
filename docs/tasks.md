@@ -352,7 +352,7 @@ Regras gerais:
 
 ## Fase 4 — Evolução
 
-- [ ] **T-20 — Exibir a bandeira do país na sidebar**
+- [x] **T-20 — Exibir a bandeira do país na sidebar**
 
   **Referências:** [PRD](./prd.md) §2.1, §4 (RF-14), §6.1, §8.2, §10.6, §13.2, §13.6, §14.1, §15, §17.
 

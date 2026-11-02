@@ -310,6 +310,25 @@ body {
   border-right: 1px solid var(--surface-border);
 }
 
+.weather__flag {
+  display: block;
+  margin: 0 0 4px;
+}
+
+.weather__flag[hidden] {
+  display: none;
+}
+
+.weather__flag-image {
+  display: block;
+  width: 64px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--surface-border);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
 .weather__temperature {
   margin: 0 0 4px;
   color: var(--text);
@@ -496,6 +515,10 @@ body {
 
   .weather__sidebar {
     padding: 28px 20px;
+  }
+
+  .weather__flag-image {
+    width: 56px;
   }
 
   .weather__temperature {

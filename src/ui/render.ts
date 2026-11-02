@@ -5,11 +5,13 @@ import {
   formatTemperature,
   formatWindDirection,
   formatWindSpeed,
+  getCountryFlagPath,
 } from "../services/formatters";
 import { getWeatherCondition } from "../services/weatherCode";
 import type { AppState, CityLocation, CurrentWeather } from "../types";
 
 export interface SuccessFields {
+  flag: HTMLElement;
   temperature: HTMLElement;
   city: HTMLElement;
   date: HTMLElement;
@@ -76,6 +78,7 @@ export function getAppElements(root: HTMLElement): AppElements {
       success: queryElement<HTMLElement>(root, "#state-success"),
     },
     fields: {
+      flag: queryField(root, "flag"),
       temperature: queryField(root, "temperature"),
       city: queryField(root, "city"),
       date: queryField(root, "date"),
@@ -109,6 +112,41 @@ function hideStates(elements: AppElements): void {
   elements.states.success.hidden = true;
 }
 
+function renderCountryFlag(container: HTMLElement, path: string): void {
+  container.replaceChildren();
+  container.hidden = path === "";
+
+  if (path === "") {
+    return;
+  }
+
+  const image = document.createElement("img");
+  image.className = "weather__flag-image";
+  image.alt = "";
+  image.hidden = true;
+  image.addEventListener(
+    "load",
+    () => {
+      if (image.parentElement === container) {
+        image.hidden = false;
+      }
+    },
+    { once: true },
+  );
+  image.addEventListener(
+    "error",
+    () => {
+      if (image.parentElement === container) {
+        container.hidden = true;
+      }
+    },
+    { once: true },
+  );
+
+  container.append(image);
+  image.src = path;
+}
+
 function fillSuccessState(
   elements: AppElements,
   city: CityLocation,
@@ -118,6 +156,7 @@ function fillSuccessState(
   const dayPeriod = formatDayPeriod(weather.isDay);
   const condition = getWeatherCondition(weather.weatherCode, weather.isDay);
 
+  renderCountryFlag(fields.flag, getCountryFlagPath(city.countryCode));
   fields.temperature.textContent = formatTemperature(
     weather.temperature,
     weather.units.temperature,
