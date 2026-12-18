@@ -137,5 +137,7 @@ export function getCountryFlagPath(countryCode?: string): string {
     return "";
   }
 
-  return `/flags/${normalizedCode.toLowerCase()}.svg`;
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+  return `${basePath}/flags/${normalizedCode.toLowerCase()}.svg`;
 }
